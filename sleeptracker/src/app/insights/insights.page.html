@@ -1,0 +1,113 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Insights</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Insights</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  @if (sleepService.hasAnyData) {
+  <ion-segment class="range-segment" [value]="range" (ionChange)="onRangeChange($event.detail.value)">
+    <ion-segment-button [value]="7"><ion-label>Week</ion-label></ion-segment-button>
+    <ion-segment-button [value]="30"><ion-label>Month</ion-label></ion-segment-button>
+  </ion-segment>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title class="big-number">{{ averageText }}</ion-card-title>
+      <ion-card-subtitle>Average sleep · {{ nightsLogged }} {{ nightsLogged === 1 ? 'night' : 'nights' }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="delta" [class.good]="goalMet"><ion-icon name="flag"></ion-icon> {{ goalDelta }}</div>
+      <app-bar-chart [points]="sleepPoints" [max]="chartMax" [goal]="goalHours" [goalLabel]="'Goal ' + goalHours + 'h'"
+        [showValues]="range === 7" [height]="180" ariaLabel="Hours slept per night"></app-bar-chart>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="stat-value">{{ avgBedtime }}</div>
+      <div class="stat-label">Avg bedtime</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value">{{ avgWake }}</div>
+      <div class="stat-label">Avg wake-up</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value">{{ consistency }}</div>
+      <div class="stat-label">Bedtime varies</div>
+    </div>
+  </div>
+
+  <ion-card class="takeaways">
+    <ion-card-header>
+      <ion-card-subtitle><ion-icon name="bulb"></ion-icon> Takeaways</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ul>
+        @for (tip of takeaways; track tip) {
+          <li>{{ tip }}</li>
+        }
+      </ul>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Sleepiness by time of day</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="muted chart-caption">Average Stanford Sleepiness Scale rating (1 = wide awake, 7 = drifting off), all time.</p>
+      <app-bar-chart [points]="sleepinessPoints" [max]="7" [height]="150"
+        ariaLabel="Average sleepiness for each part of the day"></app-bar-chart>
+    </ion-card-content>
+  </ion-card>
+
+  } @else {
+    <ion-card class="empty-card">
+      <ion-card-content>
+        <ion-icon name="analytics-outline" class="empty-icon"></ion-icon>
+        <h2>No insights yet</h2>
+        <p>After a few nights and sleepiness check-ins, you'll see trends, your sleep schedule, and how
+          sleep affects how alert you feel.</p>
+        <ion-button expand="block" fill="outline" (click)="actions.chooseWhatToLog()">Log something</ion-button>
+        <ion-button expand="block" fill="clear" size="small" (click)="loadSample()">
+          <ion-icon name="sparkles-outline" slot="start"></ion-icon>
+          Try with sample data
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <div class="section-title">Settings</div>
+  <ion-list class="inset-list" [inset]="true">
+    <ion-item>
+      <ion-label>
+        Nightly sleep goal
+        <p>Used for the goal line and suggestions</p>
+      </ion-label>
+      <ion-note slot="end" color="secondary" class="goal-value">{{ goalHours }}h</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-range aria-label="Sleep goal in hours" [min]="5" [max]="11" [step]="0.5" [snaps]="true" [pin]="true"
+        [pinFormatter]="formatGoal" [value]="goalHours" (ionChange)="onGoalChange($event.detail.value)">
+        <ion-label slot="start">5h</ion-label>
+        <ion-label slot="end">11h</ion-label>
+      </ion-range>
+    </ion-item>
+    <ion-item [button]="true" [detail]="false" (click)="loadSample()">
+      <ion-icon name="sparkles-outline" slot="start" color="primary"></ion-icon>
+      <ion-label color="primary">Add sample week</ion-label>
+    </ion-item>
+    <ion-item [button]="true" [detail]="false" (click)="clearAll()" lines="none">
+      <ion-icon name="trash-outline" slot="start" color="danger"></ion-icon>
+      <ion-label color="danger">Delete all data</ion-label>
+    </ion-item>
+  </ion-list>
+  <p class="privacy muted"><ion-icon name="lock-closed-outline"></ion-icon> Your logs are saved privately on this device.</p>
+</ion-content>

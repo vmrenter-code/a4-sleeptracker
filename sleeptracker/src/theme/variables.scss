@@ -1,2 +1,97 @@
-// For information on how to create your own theme, please see:
 // http://ionicframework.com/docs/theming/
+// `:root.ios` beats the `.ios` selector in Ionic's dark palette, so these values win.
+
+@use 'sass:color';
+
+$bg: #0b1026;
+$text: #ecebff;
+
+:root,
+:root.ios,
+:root.md {
+  /* Brand colors */
+  --ion-color-primary: #8b7cf6;
+  --ion-color-primary-rgb: 139, 124, 246;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #7a6dd8;
+  --ion-color-primary-tint: #9789f7;
+
+  --ion-color-secondary: #f5b971;
+  --ion-color-secondary-rgb: 245, 185, 113;
+  --ion-color-secondary-contrast: #1d1406;
+  --ion-color-secondary-contrast-rgb: 29, 20, 6;
+  --ion-color-secondary-shade: #d8a363;
+  --ion-color-secondary-tint: #f6c07f;
+
+  --ion-color-tertiary: #6ec6ca;
+  --ion-color-tertiary-rgb: 110, 198, 202;
+  --ion-color-tertiary-contrast: #0b1026;
+  --ion-color-tertiary-contrast-rgb: 11, 16, 38;
+  --ion-color-tertiary-shade: #61aeb2;
+  --ion-color-tertiary-tint: #7dcccf;
+
+  --ion-color-success: #5cd6a0;
+  --ion-color-success-rgb: 92, 214, 160;
+  --ion-color-success-contrast: #0b1026;
+  --ion-color-success-contrast-rgb: 11, 16, 38;
+  --ion-color-success-shade: #51bc8d;
+  --ion-color-success-tint: #6cdaaa;
+
+  --ion-color-warning: #f5b971;
+  --ion-color-warning-rgb: 245, 185, 113;
+  --ion-color-warning-contrast: #1d1406;
+  --ion-color-warning-contrast-rgb: 29, 20, 6;
+  --ion-color-warning-shade: #d8a363;
+  --ion-color-warning-tint: #f6c07f;
+
+  --ion-color-danger: #ff6b81;
+  --ion-color-danger-rgb: 255, 107, 129;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #e05e72;
+  --ion-color-danger-tint: #ff7a8e;
+
+  --ion-color-medium: #8f95bf;
+  --ion-color-medium-rgb: 143, 149, 191;
+  --ion-color-medium-contrast: #0b1026;
+  --ion-color-medium-contrast-rgb: 11, 16, 38;
+  --ion-color-medium-shade: #7e83a8;
+  --ion-color-medium-tint: #9aa0c5;
+
+  /* Surfaces */
+  --ion-background-color: #{$bg};
+  --ion-background-color-rgb: 11, 16, 38;
+  --ion-text-color: #{$text};
+  --ion-text-color-rgb: 236, 235, 255;
+
+  // Ionic uses "step" colors for borders, placeholders, etc. Blend them
+  // between navy and lavender-white so greys pick up the theme's tint.
+  @for $i from 1 through 19 {
+    --ion-background-color-step-#{$i * 50}: #{color.mix($text, $bg, $i * 5%)};
+    --ion-text-color-step-#{$i * 50}: #{color.mix($bg, $text, $i * 5%)};
+  }
+
+  --ion-card-background: #161c40;
+  --ion-item-background: #161c40;
+  --ion-toolbar-background: #{$bg};
+  --ion-tab-bar-background: rgba(15, 20, 48, 0.92);
+  --ion-tab-bar-color: #7a80aa;
+  --ion-tab-bar-color-selected: var(--ion-color-primary);
+  --ion-border-color: rgba(236, 235, 255, 0.08);
+
+  /* App-specific tokens */
+  --app-surface: #161c40;
+  --app-surface-raised: #1e2552;
+  --app-muted: #9aa0c5;
+  --app-radius: 18px;
+
+  // Stanford Sleepiness Scale ramp: warm amber (wide awake) to deep lavender (asleep).
+  --sss-1: #ffc774;
+  --sss-2: #f3b07e;
+  --sss-3: #de9c9a;
+  --sss-4: #c08fba;
+  --sss-5: #a285d6;
+  --sss-6: #8b7cf6;
+  --sss-7: #6e62d9;
+}

@@ -1,0 +1,58 @@
+.range-segment {
+  margin: 4px 16px 4px;
+  width: auto;
+}
+
+.big-number {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 12px;
+  font-size: 14px;
+  color: var(--ion-color-secondary);
+  &.good { color: var(--ion-color-success); }
+}
+
+.chart-caption {
+  font-size: 13px;
+  margin: -4px 0 8px;
+}
+
+.takeaways {
+  background: linear-gradient(160deg, #262d6b 0%, #171c45 100%);
+  ion-card-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ion-color-secondary);
+  }
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  li {
+    color: var(--ion-text-color);
+    font-size: 15px;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+}
+
+.goal-value {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  margin: 4px 0 32px;
+}

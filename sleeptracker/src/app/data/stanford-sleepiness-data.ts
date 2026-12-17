@@ -13,15 +13,54 @@ export class StanfordSleepinessData extends SleepData {
 	'Sleepy, woozy, fighting sleep; prefer to lie down', //6
 	'No longer fighting sleep, sleep onset soon; having dream-like thoughts']; //7
 
-	private loggedValue:number;
+	public static ShortLabels = [undefined, 'Wide awake', 'Sharp', 'Relaxed', 'A bit foggy', 'Foggy', 'Sleepy', 'Drifting off'];
 
-	constructor(loggedValue:number, loggedAt:Date = new Date()) {
+	public static ContextTags = ['Just woke up', 'After coffee', 'After a meal', 'After exercise', 'After a nap', 'At work', 'Studying', 'Driving'];
+
+	override readonly type = 'sleepiness' as const;
+	private _loggedValue:number;
+	tags:string[];
+	note:string;
+
+	constructor(loggedValue:number, loggedAt:Date = new Date(), tags:string[] = [], note:string = '') {
 		super();
-		this.loggedValue = loggedValue;
+		this._loggedValue = loggedValue;
 		this.loggedAt = loggedAt;
+		this.tags = tags;
+		this.note = note;
+	}
+
+	get loggedValue():number { return this._loggedValue; }
+
+	set loggedValue(value:number) {
+		if (Number.isInteger(value) && value >= 1 && value <= 7) {
+			this._loggedValue = value;
+		}
+	}
+
+	get shortLabel():string {
+		return StanfordSleepinessData.ShortLabels[this._loggedValue] ?? '';
+	}
+
+	get description():string {
+		return StanfordSleepinessData.ScaleValues[this._loggedValue] ?? '';
 	}
 
 	override summaryString():string {
-		return this.loggedValue + ": " + StanfordSleepinessData.ScaleValues[this.loggedValue];
+		return this._loggedValue + ": " + StanfordSleepinessData.ScaleValues[this._loggedValue];
+	}
+
+	timeString():string {
+		return this.loggedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+	}
+
+	override toJSON():any {
+		return { ...super.toJSON(), loggedValue: this._loggedValue, tags: this.tags, note: this.note };
+	}
+
+	static fromJSON(json:any):StanfordSleepinessData {
+		const entry = new StanfordSleepinessData(json.loggedValue, new Date(json.loggedAt), json.tags ?? [], json.note ?? '');
+		entry.id = json.id;
+		return entry;
 	}
 }

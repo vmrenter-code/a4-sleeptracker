@@ -1,20 +1,174 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+    <ion-title>Today</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="actions.chooseWhatToLog()" aria-label="Log something">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
+      <ion-title size="large">{{ greeting }}</ion-title>
     </ion-toolbar>
   </ion-header>
+  <p class="date-line muted">{{ dateText }}</p>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  @switch (hero) {
+    @case ('sleeping') {
+      <ion-card class="hero hero-sleeping">
+        <ion-card-content>
+          <div class="hero-icon"><ion-icon name="moon"></ion-icon></div>
+          <div class="hero-kicker">Sleeping since {{ formatTime(sleepService.activeSleepStart) }}</div>
+          <div class="timer">{{ elapsed }}</div>
+          <ion-button class="cta-button glow-amber" color="secondary" expand="block" (click)="wakeUp()">
+            <ion-icon name="sunny" slot="start"></ion-icon>
+            I'm awake
+          </ion-button>
+          <ion-button fill="clear" color="medium" size="small" expand="block" (click)="cancelTimer()">
+            Cancel timer
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+    @case ('bedtime') {
+      <ion-card class="hero">
+        <ion-card-content>
+          <div class="hero-icon"><ion-icon name="bed"></ion-icon></div>
+          <h2 class="hero-title">Ready for bed?</h2>
+          <p class="hero-sub">Sleep now to get {{ sleepService.settings.sleepGoalHours }}h, waking around
+            <strong>{{ suggestedWake }}</strong>.</p>
+          <ion-button class="cta-button glow" expand="block" (click)="startSleep()">
+            <ion-icon name="moon" slot="start"></ion-icon>
+            Going to bed
+          </ion-button>
+          <ion-button fill="clear" size="small" expand="block" (click)="actions.openSleepForm()">
+            Log a past night instead
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+    @case ('morning') {
+      <ion-card class="hero">
+        <ion-card-content>
+          <div class="hero-icon amber"><ion-icon name="sunny"></ion-icon></div>
+          @if (sleepService.hasAnyData) {
+            <h2 class="hero-title">How did you sleep?</h2>
+            <p class="hero-sub">You haven't logged last night yet. It only takes a few seconds.</p>
+          } @else {
+            <h2 class="hero-title">Welcome to Restopia</h2>
+            <p class="hero-sub">Start by logging last night's sleep. It only takes a few seconds.</p>
+          }
+          <ion-button class="cta-button glow-amber" color="secondary" expand="block" (click)="actions.openSleepForm()">
+            Log last night
+          </ion-button>
+          <ion-button fill="clear" size="small" expand="block" (click)="startSleep()">
+            Start sleep timer (nap)
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+    @case ('day') {
+      @if (lastNight; as night) {
+        <ion-card class="hero last-night" button (click)="actions.openSleepForm(night)">
+          <ion-card-header>
+            <ion-card-title class="big-number">{{ night.durationString() }}</ion-card-title>
+            <ion-card-subtitle>Last night</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-progress-bar [value]="goalProgress" [color]="goalProgress >= 1 ? 'success' : 'primary'"></ion-progress-bar>
+            <div class="night-meta">
+              <span><ion-icon name="moon"></ion-icon> {{ formatTime(night.sleepStart) }}</span>
+              <span><ion-icon name="sunny"></ion-icon> {{ formatTime(night.sleepEnd) }}</span>
+              @if (night.quality) {
+                <span>Felt {{ qualityLabels[night.quality].toLowerCase() }}</span>
+              }
+              <ion-icon name="create-outline" class="edit-hint" aria-label="Edit"></ion-icon>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  }
+
+  <ion-card class="quick-log">
+    <ion-card-header>
+      <ion-card-title>How alert are you right now?</ion-card-title>
+      <ion-card-subtitle>Stanford Sleepiness Scale</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="scale-strip">
+        @for (level of levels; track level) {
+          <button type="button" class="scale-btn sss-{{ level }}" (click)="actions.quickLogSleepiness(level)"
+            [attr.aria-label]="'Log sleepiness ' + level + ', ' + shortLabels[level]">{{ level }}</button>
+        }
+      </div>
+      <div class="scale-ends muted">
+        <span>Wide awake</span>
+        <span>Drifting off</span>
+      </div>
+      <ion-button fill="clear" size="small" class="see-scale" (click)="actions.openSleepinessForm()">
+        See full descriptions
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-button>
+
+      @if (todaysSleepiness.length) {
+        <div class="today-timeline">
+          @for (s of todaysSleepiness; track s.id) {
+            <button type="button" class="timeline-chip sss-{{ s.loggedValue }}" (click)="actions.openSleepinessForm(s)">
+              <span class="dot"></span>{{ s.timeString() }} · {{ s.loggedValue }}
+            </button>
+          }
+        </div>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  @if (hasNights) {
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="stat-value">{{ weekAverage }}</div>
+      <div class="stat-label">7-day average</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value">{{ avgBedtime }}</div>
+      <div class="stat-label">Usual bedtime</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value"><ion-icon name="flame" color="secondary"></ion-icon> {{ sleepService.streak }}</div>
+      <div class="stat-label">Day streak</div>
+    </div>
   </div>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>This week</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <app-bar-chart [points]="weekSeries" [max]="chartMax" [goal]="sleepService.settings.sleepGoalHours"
+        [goalLabel]="'Goal ' + sleepService.settings.sleepGoalHours + 'h'" [showValues]="false"
+        ariaLabel="Hours slept each night this week"></app-bar-chart>
+    </ion-card-content>
+  </ion-card>
+  } @else {
+    <ion-card class="empty-card">
+      <ion-card-content>
+        <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
+        <h2>Your week will appear here</h2>
+        <p>Log a night of sleep to see your average, usual bedtime, streak and a 7-day chart.</p>
+        <ion-button expand="block" fill="outline" (click)="actions.openSleepForm()">Log a night</ion-button>
+        @if (!sleepService.hasAnyData) {
+          <ion-button expand="block" fill="clear" size="small" (click)="actions.addSampleData()">
+            <ion-icon name="sparkles-outline" slot="start"></ion-icon>
+            Try with sample data
+          </ion-button>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <div class="bottom-space"></div>
 </ion-content>

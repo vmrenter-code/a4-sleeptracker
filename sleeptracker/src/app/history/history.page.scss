@@ -1,0 +1,68 @@
+ion-list-header {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--app-muted);
+  text-transform: none;
+}
+
+ion-segment {
+  margin: 0 12px 6px;
+}
+
+.entry-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  &.night {
+    background: rgba(var(--ion-color-primary-rgb), 0.2);
+    color: var(--ion-color-primary-tint);
+  }
+}
+
+ion-item {
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+}
+
+.entry-title {
+  font-weight: 700 !important;
+}
+
+ion-label p {
+  color: var(--app-muted) !important;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-style: italic;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px !important;
+  white-space: normal;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.18);
+  color: var(--ion-color-primary-tint);
+}
+.note-inline {
+  font-style: italic;
+  font-size: 12px;
+}
+
+.hint {
+  text-align: center;
+  font-size: 13px;
+  margin: 8px 0 32px;
+}

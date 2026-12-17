@@ -1,0 +1,83 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>History</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="actions.chooseWhatToLog()" aria-label="Log something">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="filter" (ionChange)="onFilterChange($event.detail.value)">
+      <ion-segment-button value="all"><ion-label>All</ion-label></ion-segment-button>
+      <ion-segment-button value="overnight"><ion-label>Sleep</ion-label></ion-segment-button>
+      <ion-segment-button value="sleepiness"><ion-label>Sleepiness</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (groups.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="moon"></ion-icon>
+      <h2>{{ emptyMessage }}</h2>
+      <p>Your nights and sleepiness check-ins will show up here.</p>
+      <ion-button (click)="actions.chooseWhatToLog()">Log something</ion-button>
+    </div>
+  }
+
+  @for (group of groups; track group.label) {
+    <ion-list class="inset-list" [inset]="true">
+      <ion-list-header>
+        <ion-label>{{ group.label }}</ion-label>
+      </ion-list-header>
+
+      @for (entry of group.entries; track entry.id) {
+        <ion-item-sliding #sliding>
+          <ion-item [button]="true" [detail]="false" (click)="edit(entry)">
+            @if (isNight(entry)) {
+              <div class="entry-icon night" slot="start"><ion-icon name="moon"></ion-icon></div>
+              <ion-label>
+                <h2 class="entry-title">{{ asNight(entry).durationString() }} asleep</h2>
+                <p>{{ formatTime(asNight(entry).sleepStart) }} → {{ formatTime(asNight(entry).sleepEnd) }}
+                  @if (asNight(entry).quality) { · Felt {{ qualityLabels[asNight(entry).quality].toLowerCase() }} }
+                </p>
+                @if (asNight(entry).note) {
+                  <p class="note"><ion-icon name="document-text-outline"></ion-icon> {{ asNight(entry).note }}</p>
+                }
+              </ion-label>
+            } @else {
+              <span class="sss-badge sss-{{ asSleepiness(entry).loggedValue }}" slot="start">
+                {{ asSleepiness(entry).loggedValue }}
+              </span>
+              <ion-label>
+                <h2 class="entry-title">{{ asSleepiness(entry).shortLabel }}</h2>
+                <p>{{ asSleepiness(entry).description }}</p>
+                @if (asSleepiness(entry).tags.length || asSleepiness(entry).note) {
+                  <p class="tags">
+                    @for (tag of asSleepiness(entry).tags; track tag) { <span class="tag">{{ tag }}</span> }
+                    @if (asSleepiness(entry).note) { <span class="note-inline">{{ asSleepiness(entry).note }}</span> }
+                  </p>
+                }
+              </ion-label>
+              <ion-note slot="end">{{ asSleepiness(entry).timeString() }}</ion-note>
+            }
+          </ion-item>
+
+          <ion-item-options side="end" (ionSwipe)="remove(entry, sliding)">
+            <ion-item-option color="medium" (click)="edit(entry, sliding)">
+              <ion-icon slot="icon-only" name="create" aria-label="Edit"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="danger" [expandable]="true" (click)="remove(entry, sliding)">
+              <ion-icon slot="icon-only" name="trash" aria-label="Delete"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      }
+    </ion-list>
+  }
+
+  @if (groups.length) {
+    <p class="hint muted">Swipe left on an entry to edit or delete it.</p>
+  }
+</ion-content>

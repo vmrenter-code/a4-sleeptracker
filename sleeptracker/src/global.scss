@@ -34,4 +34,174 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* The app always uses its own "calm night" dark theme (see theme/variables.scss). */
+@import '@ionic/angular/css/palettes/dark.always.css';
+
+body {
+  background: var(--ion-background-color);
+}
+
+/* Subtle starry gradient behind every page */
+ion-content {
+  --background: radial-gradient(120% 60% at 50% -10%, #1c2360 0%, var(--ion-background-color) 60%);
+}
+
+ion-card {
+  border-radius: var(--app-radius);
+  margin: 12px 16px;
+  box-shadow: none;
+  border: 1px solid var(--ion-border-color);
+}
+
+ion-card-title {
+  font-weight: 700;
+}
+
+ion-card-subtitle {
+  color: var(--app-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+}
+
+ion-list.inset-list {
+  border-radius: var(--app-radius);
+  margin: 12px 16px;
+}
+
+ion-button {
+  --border-radius: 14px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Large, glowing primary call to action ("Going to bed", "I'm awake") */
+.cta-button {
+  --padding-top: 18px;
+  --padding-bottom: 18px;
+  font-size: 18px;
+  margin: 0;
+}
+.cta-button.glow {
+  --box-shadow: 0 8px 30px rgba(var(--ion-color-primary-rgb), 0.45);
+}
+.cta-button.glow-amber {
+  --box-shadow: 0 8px 30px rgba(var(--ion-color-secondary-rgb), 0.35);
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.section-title {
+  margin: 24px 20px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-muted);
+}
+
+/* Stat tiles */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 16px;
+}
+.stat-tile {
+  background: var(--app-surface);
+  border: 1px solid var(--ion-border-color);
+  border-radius: var(--app-radius);
+  padding: 14px 12px;
+  .stat-value {
+    font-size: 18px;
+    white-space: nowrap;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--app-muted);
+    margin-top: 2px;
+  }
+}
+
+/* Stanford Sleepiness Scale badge (number in a colored circle) */
+.sss-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-weight: 700;
+  color: #0b1026;
+  background: var(--sss-color, var(--ion-color-medium));
+  flex-shrink: 0;
+}
+@for $i from 1 through 7 {
+  .sss-#{$i} {
+    --sss-color: var(--sss-#{$i});
+  }
+}
+
+/* Compact date/time picker chips, tinted to match the theme */
+ion-datetime-button::part(native) {
+  background: var(--app-surface-raised);
+  color: var(--ion-color-primary-tint);
+  font-weight: 600;
+}
+ion-datetime {
+  --background: #12173a;
+  --background-rgb: 18, 23, 58;
+}
+
+/* Empty states */
+.empty-state {
+  text-align: center;
+  padding: 48px 32px;
+  color: var(--app-muted);
+  ion-icon {
+    font-size: 56px;
+    color: var(--ion-color-primary);
+    opacity: 0.7;
+  }
+  h2 {
+    color: var(--ion-text-color);
+    font-weight: 700;
+  }
+}
+
+/* Empty-state card used on Today and Insights before anything is logged */
+.empty-card {
+  text-align: center;
+  border-style: dashed;
+  background: transparent;
+  ion-card-content { padding: 24px 20px 12px; }
+  .empty-icon { font-size: 40px; color: var(--ion-color-primary); opacity: 0.8; }
+  h2 { font-size: 18px !important; font-weight: 700; color: var(--ion-text-color); margin: 8px 0 4px !important; }
+  p { color: var(--app-muted); margin-bottom: 16px !important; }
+}
+
+/* Sheet modals: rounded top, matching surface */
+ion-modal.sheet-modal {
+  --border-radius: 20px;
+  --background: #12173a;
+}
+ion-modal.sheet-modal ion-content {
+  --background: #12173a;
+}
+ion-modal.sheet-modal ion-toolbar {
+  --background: #12173a;
+}
+
+/* Undo toast sits above the tab bar */
+ion-toast.undo-toast {
+  --background: #262d63;
+  --color: var(--ion-text-color);
+  --button-color: var(--ion-color-secondary);
+  --border-radius: 14px;
+  font-weight: 500;
+}
